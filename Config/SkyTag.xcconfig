@@ -1,0 +1,4 @@
+// Build settings for SkyTag. The request secret lives in Secrets.xcconfig, which is not in git.
+// Development builds work without it (they just send no X-SkyTag-Auth header); Release builds refuse to build.
+SKYTAG_AUTH_SECRET =
+#include? "Secrets.xcconfig"
