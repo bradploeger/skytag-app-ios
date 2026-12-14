@@ -187,6 +187,7 @@ struct SettingsSheet: View {
     @ObservedObject var model: AppModel
     let onCompassHelp: () -> Void
     let onSight: () -> Void
+    let onManifesto: () -> Void
 
     private var s: Settings { model.settings }
 
@@ -266,6 +267,9 @@ struct SettingsSheet: View {
                 para("The app has no accounts, analytics, ads or crash reporting, and records nothing from the camera. The only thing it saves is these settings and your compass calibration, on this phone; they aren't sent anywhere or included in backups, and deleting the app deletes them.")
                 Text("Positions come from volunteer ADS-B receivers and other public data and can be missing, delayed or wrong. Forecast paths are shown only for aircraft with flight-plan data; other aircraft are shown where they were last reported. Not for navigation.")
                     .font(pfdFont(12, bold: false)).foregroundColor(c.advisory).fixedSize(horizontal: false, vertical: true)
+                SectionTitle("ABOUT")
+                para("I built SkyTag on one belief: your personal data is not a product. My manifesto explains why, in full. —Brad Ploeger")
+                Softkey("READ MY MANIFESTO", action: onManifesto)
                 Softkey("RESET ALL SETTINGS") { model.resetSettings() }.padding(.top, 10)
             }
             .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 32)
