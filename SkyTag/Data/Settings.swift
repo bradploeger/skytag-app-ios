@@ -17,6 +17,8 @@ struct Settings: Equatable, Codable {
     var showSunMoon: Bool = true
     /// When the app opens with the sun or moon up, offer to sight it.
     var askSightOnLaunch: Bool = true
+    /// Hide aircraft less than this many degrees above the horizon (0 = show all), for views blocked by buildings or trees.
+    var minElevationDeg: Double = 0
 
     init() {}
 
@@ -26,6 +28,7 @@ struct Settings: Equatable, Codable {
         s.rangeNm = Self.clamp(rangeNm.isFinite ? rangeNm : 30, 5, 55)
         s.scale = Self.clamp(scale.isFinite ? scale : 1, 0.75, 1.35)
         s.headingOffsetDeg = Self.clamp(headingOffsetDeg.isFinite ? headingOffsetDeg : 0, -30, 30)
+        s.minElevationDeg = Self.clamp(minElevationDeg.isFinite ? minElevationDeg : 0, 0, 10)
         s.paletteId = String(paletteId.prefix(32))
         s.skinId = String(skinId.prefix(32))
         return s
@@ -37,6 +40,7 @@ struct Settings: Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case rangeNm = "range_nm", scale, headingOffsetDeg = "heading_offset_deg", showGround = "show_ground"
         case paletteId = "palette", skinId = "skin", showSunMoon = "show_sun_moon", askSightOnLaunch = "ask_sight_on_launch"
+        case minElevationDeg = "min_elevation_deg"
     }
 
     init(from decoder: Decoder) throws {
@@ -50,6 +54,7 @@ struct Settings: Equatable, Codable {
         skinId = (try? c.decode(String.self, forKey: .skinId)) ?? d.skinId
         showSunMoon = (try? c.decode(Bool.self, forKey: .showSunMoon)) ?? d.showSunMoon
         askSightOnLaunch = (try? c.decode(Bool.self, forKey: .askSightOnLaunch)) ?? d.askSightOnLaunch
+        minElevationDeg = (try? c.decode(Double.self, forKey: .minElevationDeg)) ?? d.minElevationDeg
         self = sanitized()
     }
 }

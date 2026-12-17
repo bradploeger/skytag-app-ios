@@ -60,7 +60,14 @@ parallax and refraction), draws it at true size and phase where the compass puts
 marker onto the real one. A second sighting in a target circle near the top or bottom edge sets the
 scale. The camera exposure is turned down while sighting. The app offers a sighting when it opens with
 the sun or moon up ("Ask me each time" turns that off), and can mark both in the main view so a drifted
-compass is obvious. iOS also shows its own compass-calibration prompt when Core Motion asks for one.
+compass is obvious. iOS also shows its own compass-calibration prompt when Core Motion asks for one. The Vector
+Scope marks the sun and moon on its rim at their compass direction.
+
+**Traffic filters:** Setup → HIDE TRAFFIC BELOW (off, 1°, 2°, 3°, 5° or 8°) leaves off aircraft lower
+in the sky than the cutoff, such as approaches to a nearby airport hidden by buildings and trees. A
+selected aircraft always shows, and the NRST list shows everything. Above about 60 kt GPS ground speed,
+an aircraft within a quarter mile and 500 ft of you is taken to be the one you're riding in and left
+off (`Core/TrafficFilter.swift`).
 
 ## Privacy design
 

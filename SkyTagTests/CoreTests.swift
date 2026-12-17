@@ -100,3 +100,23 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(f, 422 / tan(radians(35)), accuracy: 1e-9)
     }
 }
+
+final class TrafficFilterTests: XCTestCase {
+    func testOwnAircraftOnlyWhileFlying() {
+        let alongside = Enu(e: 100, n: 50, u: 20)
+        XCTAssertTrue(TrafficFilter.isOwnAircraft(alongside, userSpeedMps: 230))     // cruising
+        XCTAssertFalse(TrafficFilter.isOwnAircraft(alongside, userSpeedMps: 8))      // taxiing or at the terminal
+        XCTAssertFalse(TrafficFilter.isOwnAircraft(alongside, userSpeedMps: nil))    // no GPS speed
+        XCTAssertFalse(TrafficFilter.isOwnAircraft(Enu(e: 2000, n: 0, u: 0), userSpeedMps: 230))   // a mile away
+        XCTAssertFalse(TrafficFilter.isOwnAircraft(Enu(e: 100, n: 0, u: 600), userSpeedMps: 230))  // 2,000 ft above
+    }
+
+    func testElevationCutoff() {
+        // Newark approach: 1,500 ft up, 7 nm away ≈ 2.0° above the horizon.
+        let approach = Enu(e: 0, n: 7 * 1852, u: 1500 * 0.3048)
+        XCTAssertTrue(TrafficFilter.belowCutoff(approach, minElevationDeg: 3))
+        XCTAssertFalse(TrafficFilter.belowCutoff(approach, minElevationDeg: 1))
+        XCTAssertFalse(TrafficFilter.belowCutoff(approach, minElevationDeg: 0))   // off
+        XCTAssertFalse(TrafficFilter.belowCutoff(Enu(e: 0, n: 3 * 1852, u: 3000 * 0.3048), minElevationDeg: 8))
+    }
+}

@@ -12,6 +12,8 @@ struct UserPosition: Equatable {
     var accuracyM: Double?
     /// Ellipsoid height minus sea-level height at this spot, metres.
     var geoidSepM: Double
+    /// Ground speed from GPS, m/s, when the fix has one (used to recognise the aircraft you're riding in).
+    var speedMps: Double? = nil
 }
 
 /// Wraps CLLocationManager: permission, precise/approximate status and position updates.
@@ -70,7 +72,8 @@ final class LocationTracker: NSObject, ObservableObject, CLLocationManagerDelega
             heightM: alt?.ellipsoid ?? 0,
             hasAltitude: alt != nil,
             accuracyM: loc.horizontalAccuracy,
-            geoidSepM: alt.map { $0.ellipsoid - $0.msl } ?? 0
+            geoidSepM: alt.map { $0.ellipsoid - $0.msl } ?? 0,
+            speedMps: loc.speed >= 0 ? loc.speed : nil
         ))
     }
 

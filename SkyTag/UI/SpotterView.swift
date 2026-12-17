@@ -61,7 +61,7 @@ struct SpotterView: View {
         .onChange(of: sighting == nil) { camera.setLowExposure(sighting != nil) }
         .onChange(of: model.user != nil) { maybeOfferSighting() }
         .sheet(isPresented: $showList) {
-            NearbySheet(items: store.last.items, selectedHex: model.selectedHex) { hex in
+            NearbySheet(items: store.last.listed, selectedHex: model.selectedHex) { hex in
                 model.selectedHex = hex
                 showList = false
             }
