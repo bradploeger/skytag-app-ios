@@ -21,7 +21,12 @@ struct SkyFrame {
     var aimEl: Double?
     /// Screen points per degree near the centre, so the tapes line up with the world.
     var pxPerDeg = 0.0
+    /// Aircraft shown on screen: in range, not below the elevation cutoff (unless selected), not your own.
     var items: [Projected] = []
+    /// Everything in range except your own aircraft, including traffic below the cutoff (for the NRST list).
+    var listed: [Projected] = []
+    /// Sun and moon above the horizon, for the Vector Scope (Setup → SHOW SUN AND MOON).
+    var bodies: [Astro.Sighting] = []
     var user: UserPosition?
     /// The sun or moon sighting as drawn (calibration only).
     var sight: SightFrame?
@@ -85,14 +90,23 @@ enum SkyEngine {
 
         let enuFrame = EnuFrame(origin: GeoPoint(lat: u.lat, lon: u.lon, hM: u.heightM))
         let rangeM = s.rangeNm * nmToM
-        var items: [Projected] = []
+        var listed: [Projected] = []
         for ac in model.traffic where s.showGround || !ac.onGround {
             let enu = enuFrame.toEnu(ac.position(at: date, userHeightM: u.heightM, geoidSepM: u.geoidSepM))
             if enu.groundDistM > rangeM { continue }
-            items.append(Projected(ac: ac, enu: enu, sp: projector.project(enu.rotatedBearing(toSensor))))
+            if TrafficFilter.isOwnAircraft(enu, userSpeedMps: u.speedMps) { continue }   // the plane you're on
+            listed.append(Projected(ac: ac, enu: enu, sp: projector.project(enu.rotatedBearing(toSensor))))
         }
-        items.sort { $0.enu.rangeM > $1.enu.rangeM }   // far first, so near ones draw on top
-        f.items = items
+        listed.sort { $0.enu.rangeM > $1.enu.rangeM }   // far first, so near ones draw on top
+        // Traffic low in the sky is usually hidden by buildings and trees: leave it off unless it's selected.
+        let selected = model.selectedHex
+        f.listed = listed
+        f.items = listed.filter { !TrafficFilter.belowCutoff($0.enu, minElevationDeg: s.minElevationDeg) || $0.ac.hex == selected }
+        if s.showSunMoon {
+            f.bodies = [Astro.Body.sun, .moon]
+                .map { Astro.sight($0, at: date, lat: u.lat, lon: u.lon, heightM: u.heightM) }
+                .filter { $0.elevationDeg >= -1 }
+        }
 
         if let sighting {
             let body = Astro.sight(sighting.body, at: date, lat: u.lat, lon: u.lon, heightM: u.heightM)

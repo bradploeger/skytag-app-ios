@@ -138,7 +138,7 @@ final class SettingsTests: XCTestCase {
     func testRoundTrip() throws {
         var s = Settings()
         s.rangeNm = 40; s.scale = 1.12; s.headingOffsetDeg = -7; s.showGround = true
-        s.paletteId = "night"; s.skinId = "scope"; s.showSunMoon = false; s.askSightOnLaunch = false
+        s.paletteId = "night"; s.skinId = "scope"; s.showSunMoon = false; s.askSightOnLaunch = false; s.minElevationDeg = 3
         let back = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s))
         XCTAssertEqual(back, s)
     }

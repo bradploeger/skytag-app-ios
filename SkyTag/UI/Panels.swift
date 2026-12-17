@@ -220,6 +220,15 @@ struct SettingsSheet: View {
                         Softkey("\(Int(r))", active: Int(s.rangeNm.rounded()) == Int(r)) { update { $0.rangeNm = r } }
                     }
                 }
+                Text("HIDE TRAFFIC BELOW  " + (s.minElevationDeg <= 0 ? "OFF" : "\(Int(s.minElevationDeg.rounded()))°"))
+                    .font(pfdFont(13)).foregroundColor(c.value)
+                HStack(spacing: 4) {
+                    ForEach(TrafficFilter.minElevationSteps, id: \.self) { e in
+                        Softkey(e <= 0 ? "OFF" : "\(Int(e))°", active: s.minElevationDeg == e) { update { $0.minElevationDeg = e } }
+                    }
+                }
+                Text("Leaves off aircraft lower in the sky than this, such as traffic near the horizon hidden behind buildings or trees. A selected aircraft still shows, and the NRST list shows everything.")
+                    .font(pfdFont(11, bold: false)).foregroundColor(c.text.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                 toggleRow("SHOW TRAFFIC ON THE GROUND", nil, isOn: s.showGround) { v in update { $0.showGround = v } }
 
                 SectionTitle("DISPLAY SKIN")

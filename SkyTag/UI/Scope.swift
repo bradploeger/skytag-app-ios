@@ -94,6 +94,26 @@ struct RadarScope: View {
                            with: .color(col), lineWidth: 1.5)
             }
         }
+        // Sun and moon on the rim at their compass direction (they're too far away for any range ring).
+        let rimR = r - 9
+        func rimPos(_ az: Double) -> (x: Double, y: Double) {
+            let a = radians(wrap180(az - aim))
+            return (cx + rimR * sin(a), cy - rimR * cos(a))
+        }
+        let sunAt = f.bodies.first { $0.body == .sun }.map { rimPos($0.azimuthDeg) }
+        for b in f.bodies {
+            let at = rimPos(b.azimuthDeg)
+            let br = 4.0
+            ctx.fill(Path(ellipseIn: CGRect(x: at.x - br - 2, y: at.y - br - 2, width: 2 * br + 4, height: 2 * br + 4)),
+                     with: .color(Color.black.opacity(0.6)))
+            if b.body == .sun {
+                ctx.fill(Path(ellipseIn: CGRect(x: at.x - br, y: at.y - br, width: 2 * br, height: 2 * br)), with: .color(c.advisory))
+            } else {
+                // Lit side toward the sun's mark on the rim when it's up; otherwise the usual waxing/waning side.
+                let limb = sunAt.map { atan2($0.y - at.y, $0.x - at.x) } ?? (b.waxing ? 0 : .pi)
+                drawPhase(ctx, x: at.x, y: at.y, r: br, illuminated: b.illuminated, limbAngle: limb, lit: c.text)
+            }
+        }
         ctx.fill(circle(2.5), with: .color(c.boresight))   // you
         let t = ink.resolve("\(Int(rangeNm.rounded()))NM", monoFont(10), line)
         let ts = ink.size(t)
