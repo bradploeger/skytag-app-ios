@@ -18,7 +18,6 @@ struct SpotterView: View {
     @State private var store = FrameStore()
     @State private var showList = false
     @State private var showSettings = false
-    @State private var showManifesto = false
     @State private var showCompassHelp = false
     @State private var sighting: SightingSession?
     @State private var launchPrompt: Astro.Body?
@@ -74,15 +73,10 @@ struct SpotterView: View {
                 model: model,
                 onCompassHelp: { showSettings = false; showCompassHelp = true },
                 onSight: { showSettings = false; startSighting() },
-                onManifesto: { showSettings = false; showManifesto = true }
+                onManifesto: { if let url = URL(string: manifestoURL) { openURL(url) } }
             )
             .environment(\.pfd, c)
             .presentationBackground(.clear)
-        }
-        .sheet(isPresented: $showManifesto) {
-            ManifestoView(onClose: { showManifesto = false })
-                .environment(\.pfd, c)
-                .presentationBackground(.clear)
         }
         .sheet(isPresented: $showCompassHelp) {
             CompassHelpSheet(

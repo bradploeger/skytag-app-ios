@@ -1,6 +1,9 @@
 import CoreMotion
 import SwiftUI
 
+/// Brad's manifesto in full. The app links to it rather than bundling a copy that can fall behind.
+let manifestoURL = "https://bradploeger.com/manifesto/"
+
 /// Inset window for the selected target, styled like a G1000 traffic/info window. Not modal, so the view stays live.
 struct DetailsWindow: View {
     @Environment(\.pfd) private var c
@@ -278,7 +281,7 @@ struct SettingsSheet: View {
                     .font(pfdFont(12, bold: false)).foregroundColor(c.advisory).fixedSize(horizontal: false, vertical: true)
                 SectionTitle("ABOUT")
                 para("I built SkyTag on one belief: your personal data is not a product. My manifesto explains why, in full. —Brad Ploeger")
-                Softkey("READ MY MANIFESTO", action: onManifesto)
+                Softkey("READ MY MANIFESTO  ›", action: onManifesto)
                 Softkey("RESET ALL SETTINGS") { model.resetSettings() }.padding(.top, 10)
             }
             .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 32)
