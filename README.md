@@ -51,10 +51,11 @@ Core Motion's rotation matrix is documented as reference → device, but which w
 for every label on screen, so `OrientationTracker` checks it against measured gravity on the first
 clear reading and uses whichever orientation matches.
 
-**Skins and colours:** G1000 PFD (tapes, brackets, softkeys), Vector Scope (a DRADIS-style 3D scope at the
-bottom: a large forward 120° fan where aircraft stand on stalks over a tilted range plane, showing
-elevation as well as azimuth and distance, a small dots-only disc for the 240° behind you, and an arch
-sweep scanning the fan; lock markers; terminal text; see `docs/scope-3d-preview.png`) and Minimal, each in five colour schemes.
+**Skins and colours:** G1000 PFD (tapes, brackets, softkeys), Vector Scope (a full-width, DRADIS-style 3D
+scope at the bottom: a large forward 120° fan where aircraft stand on stalks over a tilted range plane,
+showing elevation as well as azimuth and distance, a small dots-only disc for the 240° behind you, an
+arch sweep scanning the fan, and the feed status and traffic count as plain corner text; lock markers;
+see `docs/scope-3d-preview.png`) and Minimal, each in five colour schemes.
 
 **Calibration:** Setup → SIGHT THE SUN OR MOON. The app works out where the sun or moon is (Meeus,
 *Astronomical Algorithms*; about 0.01° for the sun and a few hundredths of a degree for the moon, with

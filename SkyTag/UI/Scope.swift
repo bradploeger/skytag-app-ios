@@ -15,14 +15,13 @@ func stalkFraction(_ elevationDeg: Double) -> Double {
 /// Half-width of the scope's forward fan, degrees either side of the view direction.
 private let fanHalfDeg = 60.0
 /// How far the ground plane is tilted toward you: vertical squash of the range rings.
-private let tilt = 0.62
+private let tilt = 0.50
 /// Radius of the rear disc as a fraction of the forward fan's.
 private let rearScale = 0.30
 
 /// DRADIS-style 3D scope. The forward 120° (60° either side of where the phone points) is a large fan on
 /// a tilted ground plane: an aircraft's spot on the plane gives its azimuth and distance, and a stalk
-/// rising from it gives its elevation angle (square-root scaled, with a ladder on the left; dashed and
-/// hanging down below the horizon). The other 240° is a small disc behind you with plain dots, since
+/// rising from it gives its elevation angle (square-root scaled; dashed and hanging down below the horizon). The other 240° is a small disc behind you with plain dots, since
 /// elevation matters little for what's behind you. An arch-shaped sweep rises from you over a bearing to
 /// the fan's rim and scans back and forth across the fan; blips brighten as it nears them. The sun and
 /// moon stand on the rim, on stalks when they're in the fan.
@@ -43,9 +42,8 @@ struct RadarScope: View {
         let W = Double(size.width), H = Double(size.height)
         let line = c.target
         let faint = line.opacity(0.35)
-        let ladderW = 22.0
-        let cx = ladderW + (W - ladderW) / 2
-        let rf = ((W - ladderW) / 2 - 4) / sin(radians(fanHalfDeg))   // fan edges reach the sides
+        let cx = W / 2
+        let rf = (W / 2 - 4) / sin(radians(fanHalfDeg))   // fan edges reach the sides
         let rr = rf * rearScale
         let cy = H - rr * tilt - 12          // you
         let stalkMax = cy - rf * tilt - 6    // tallest stalk (90°)
@@ -79,21 +77,6 @@ struct RadarScope: View {
         ctx.stroke(arc(rr * 0.5, fanHalfDeg, 360 - fanHalfDeg), with: .color(faint), style: dash)
         ctx.stroke(fan, with: .color(line), lineWidth: 1.5)
         ctx.stroke(arc(rr, fanHalfDeg, 360 - fanHalfDeg), with: .color(line), lineWidth: 1.5)
-
-        // Elevation ladder: 10°, 30°, 60° labelled; minor ticks every 5° to 30° and every 10° above.
-        let lx = ladderW - 4
-        ctx.stroke(seg(CGPoint(x: lx, y: cy), CGPoint(x: lx, y: cy - stalkMax)), with: .color(faint), lineWidth: 1)
-        for e in [5.0, 15, 20, 25, 40, 50, 70, 80, 90] {
-            let y = cy - stalkFraction(e) * stalkMax
-            ctx.stroke(seg(CGPoint(x: lx - 2, y: y), CGPoint(x: lx, y: y)), with: .color(faint), lineWidth: 1)
-        }
-        for e in [10.0, 30.0, 60.0] {
-            let y = cy - stalkFraction(e) * stalkMax
-            ctx.stroke(seg(CGPoint(x: lx - 4, y: y), CGPoint(x: lx, y: y)), with: .color(line.opacity(0.6)), lineWidth: 1)
-            let t = ink.resolve("\(Int(e))", monoFont(8, bold: false), line.opacity(0.7))
-            let ts = ink.size(t)
-            ink.draw(t, topLeft: CGPoint(x: lx - 5 - ts.w, y: y - ts.h / 2))
-        }
 
         guard let aim = f.aimAz, f.pxPerDeg > 0 else {
             let t = ink.resolve("NO ATT", monoFont(11), c.advisory)
@@ -189,9 +172,6 @@ struct RadarScope: View {
         }
 
         ctx.fill(dot(CGPoint(x: cx, y: cy), 2.5), with: .color(c.boresight))   // you
-        let t = ink.resolve("\(Int(rangeNm.rounded()))NM", monoFont(10), line)
-        let ts = ink.size(t)
-        ink.draw(t, topLeft: CGPoint(x: W - ts.w, y: H - ts.h))
     }
 }
 
