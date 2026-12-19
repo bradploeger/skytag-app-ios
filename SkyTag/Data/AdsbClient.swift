@@ -27,7 +27,7 @@ final class AdsbClient: NSObject, URLSessionTaskDelegate {
     /// Aircraft without a forecast are shown at their last real position for at most this long, s.
     static let observedMaxS = 120.0
     /// Largest viewing range offered in the app, nm.
-    static let maxRangeNm = 55
+    static let maxRangeNm = 40
     /// Fixed request radius: the largest range plus the worst-case distance from the user to the cell centre.
     static let requestRadiusNm = Int((Double(maxRangeNm) + CoarseLocation.maxOffsetNm).rounded(.up))
 

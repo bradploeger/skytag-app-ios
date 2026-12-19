@@ -76,7 +76,7 @@ Same rules as Android:
 - The precise location stays in memory and is dropped when the app goes to the background. The only
   location that leaves the phone is a `CoarseCell`: the position snapped to a 0.1° grid and written
   with exactly one decimal place (`Core/CoarseLocation.swift`).
-- One network call (`Data/AdsbClient.swift`): the cell, a fixed 60 NM radius, `path=1`, User-Agent
+- One network call (`Data/AdsbClient.swift`): the cell, a fixed 45 NM radius, `path=1`, User-Agent
   `SkyTag/1`, a fixed `Accept-Language: en` (so the phone's languages aren't sent), and the shared
   TOTP header. No cookies, cache, identifiers or redirects.
 - No analytics, ads, crash reporting or third-party SDKs. Nothing from the camera is recorded or

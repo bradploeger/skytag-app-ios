@@ -25,7 +25,7 @@ struct Settings: Equatable, Codable {
     /// The same settings with every value forced into its allowed range (unknown ids are kept; the UI falls back).
     func sanitized() -> Settings {
         var s = self
-        s.rangeNm = Self.clamp(rangeNm.isFinite ? rangeNm : 30, 5, 55)
+        s.rangeNm = Self.clamp(rangeNm.isFinite ? rangeNm : 30, 5, 40)
         s.scale = Self.clamp(scale.isFinite ? scale : 1, 0.75, 1.35)
         s.headingOffsetDeg = Self.clamp(headingOffsetDeg.isFinite ? headingOffsetDeg : 0, -30, 30)
         s.minElevationDeg = Self.clamp(minElevationDeg.isFinite ? minElevationDeg : 0, 0, 10)
