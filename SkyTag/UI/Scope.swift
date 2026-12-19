@@ -52,9 +52,14 @@ struct RadarScope: View {
         ctx.stroke(seg(CGPoint(x: cx - rx, y: cy), CGPoint(x: cx + rx, y: cy)), with: .color(faint), lineWidth: 1)
         ctx.stroke(seg(CGPoint(x: cx, y: cy - ry), CGPoint(x: cx, y: cy + ry)), with: .color(faint), lineWidth: 1)
 
-        // Elevation ladder: stalk heights for 10°, 30°, 60°.
+        // Elevation ladder: stalk heights for 10°, 30°, 60°, with minor ticks every 5° to 30° and every 10°
+        // above, whose crowding toward the top shows the scale isn't linear.
         let lx = ladderW - 4
         ctx.stroke(seg(CGPoint(x: lx, y: cy), CGPoint(x: lx, y: cy - stalkMax)), with: .color(faint), lineWidth: 1)
+        for e in [5.0, 15, 20, 25, 40, 50, 70, 80, 90] {
+            let y = cy - stalkFraction(e) * stalkMax
+            ctx.stroke(seg(CGPoint(x: lx - 2, y: y), CGPoint(x: lx, y: y)), with: .color(faint), lineWidth: 1)
+        }
         for e in [10.0, 30.0, 60.0] {
             let y = cy - stalkFraction(e) * stalkMax
             ctx.stroke(seg(CGPoint(x: lx - 4, y: y), CGPoint(x: lx, y: y)), with: .color(line.opacity(0.6)), lineWidth: 1)
