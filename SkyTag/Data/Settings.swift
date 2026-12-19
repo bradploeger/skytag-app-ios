@@ -12,7 +12,7 @@ struct Settings: Equatable, Codable {
     /// Display colour scheme id, see PfdPalettes.
     var paletteId: String = "g1000"
     /// Display layout ("skin") id, see Skin.
-    var skinId: String = "pfd"
+    var skinId: String = "scope"
     /// Draw the sun and moon in the main view, so a misaligned compass is easy to spot.
     var showSunMoon: Bool = true
     /// When the app opens with the sun or moon up, offer to sight it.

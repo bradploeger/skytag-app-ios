@@ -43,19 +43,21 @@ forecaster's polling). Release builds stop with an error if it's missing.
 
 The overlay is a SwiftUI `Canvas` redrawn every frame. Each frame, `SkyEngine` reads the attitude,
 projects every aircraft (positions on forecast paths, or the last report for observed aircraft) and the
-sun and moon through a pinhole model matched to the camera preview, and the overlay, the tapes and the
-Vector Scope all draw from that one result. The geometry, astronomy, parser, TOTP and settings code
+sun and moon through a pinhole model matched to the camera preview, and the overlay and the Vector Scope
+both draw from that one result. The geometry, astronomy, parser, TOTP and settings code
 are line-for-line ports of the tested Android code, with the same unit tests (`SkyTagTests`).
 
 Core Motion's rotation matrix is documented as reference → device, but which way round it is matters
 for every label on screen, so `OrientationTracker` checks it against measured gravity on the first
 clear reading and uses whichever orientation matches.
 
-**Skins and colours:** G1000 PFD (tapes, brackets, softkeys), Vector Scope (a full-width, DRADIS-style 3D
-scope at the bottom: a large forward 120° fan where aircraft stand on stalks over a tilted range plane,
-showing elevation as well as azimuth and distance, a small dots-only disc for the 240° behind you, an
-arch sweep scanning the fan, and the feed status and traffic count as plain corner text; lock markers;
-see `docs/scope-3d-preview.png`) and Minimal, each in five colour schemes.
+**Skins and colours:** Vector Scope (default: a full-width, DRADIS-style 3D scope at the bottom with a
+large forward 120° fan where aircraft stand on stalks over a tilted range plane, showing elevation as
+well as azimuth and distance, a small dots-only disc for the 240° behind you, an arch sweep scanning
+the fan, and the feed status and traffic count as plain corner text; lock markers; see
+`docs/scope-3d-preview.png`) and Minimal (brackets, data tags and a data bar), each in five colour
+schemes. An earlier G1000 PFD skin with azimuth and elevation tapes was retired; a saved "pfd" opens as
+the Vector Scope.
 
 **Calibration:** Setup → SIGHT THE SUN OR MOON. The app works out where the sun or moon is (Meeus,
 *Astronomical Algorithms*; about 0.01° for the sun and a few hundredths of a degree for the moon, with
