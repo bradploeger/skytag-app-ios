@@ -192,9 +192,6 @@ struct RadarScope: View {
         let t = ink.resolve("\(Int(rangeNm.rounded()))NM", monoFont(10), line)
         let ts = ink.size(t)
         ink.draw(t, topLeft: CGPoint(x: W - ts.w, y: H - ts.h))
-        let h = ink.resolve(String(format: "%03d", Int(aim.rounded()) % 360), monoFont(11), c.value)
-        let hs = ink.size(h)
-        ink.draw(h, topLeft: CGPoint(x: cx - hs.w / 2, y: 0))
     }
 }
 
