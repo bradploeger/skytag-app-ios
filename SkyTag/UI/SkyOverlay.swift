@@ -315,7 +315,6 @@ private func drawTarget(
     let w = max(s1.w, s2.w, s3.w)
     let h = s1.h + s2.h + s3.h
     let pad = 3.0, gap = 5.0
-    // Keep tags clear of the elevation tape on the right (62 pt wide + margins).
     let rightLimit = W - 8
     let fitsRight = cx + half + gap + w + 2 * pad <= rightLimit
     let rightSide = fitsRight || cx < W / 2
@@ -339,7 +338,8 @@ private func brackets(_ cx: Double, _ cy: Double, _ half: Double, _ corner: Doub
     return p
 }
 
-/// Lock marker (Vector Scope skin): four small inward-pointing triangles around the target, sized by distance.
+/// Lock marker (Vector Scope skin): square corner brackets around the target, sized by distance.
+/// A box tolerates the small lag while the heading catches up in a turn better than pointers aimed at one spot.
 private func drawScopeTarget(
     _ ctx: GraphicsContext, _ ink: Ink, _ p: Projected, selected: Bool, withLabel: Bool, near: Double,
     _ c: PfdColors, _ size: CGSize
@@ -347,25 +347,20 @@ private func drawScopeTarget(
     let W = Double(size.width)
     let cx = p.sp.x, cy = p.sp.y
     let half = 10 + 22 * near
-    let t = 3 + 3 * near + (selected ? 1.5 : 0.0)
+    let corner = half * 0.45
+    let stroke = 1.6 + 1.4 * near + (selected ? 1.0 : 0.0)
     let below = p.enu.elevationDeg < 0
     let col = trafficColor(p.ac, selected: selected, c).opacity(below ? 0.5 : 1)
-    for (dx, dy) in [(0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)] {
-        let tipX = cx + dx * half * 0.55, tipY = cy + dy * half * 0.55
-        let baseX = cx + dx * half, baseY = cy + dy * half
-        let nx = -dy, ny = dx
-        var path = Path()
-        path.move(to: CGPoint(x: tipX, y: tipY))
-        path.addLine(to: CGPoint(x: baseX + nx * t, y: baseY + ny * t))
-        path.addLine(to: CGPoint(x: baseX - nx * t, y: baseY - ny * t))
-        path.closeSubpath()
-        ctx.stroke(path, with: .color(Color.black.opacity(0.4)), lineWidth: 3)
-        ctx.fill(path, with: .color(col))
-    }
+    let br = brackets(cx, cy, half, corner)
+    ctx.stroke(br, with: .color(Color.black.opacity(0.4)), style: StrokeStyle(lineWidth: CGFloat(stroke + 2), lineCap: .square))
+    ctx.stroke(br, with: .color(col), style: StrokeStyle(lineWidth: CGFloat(stroke), lineCap: .square))
     if selected {
-        let r = half + 6
-        ctx.stroke(Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)),
-                   with: .color(col), style: StrokeStyle(lineWidth: 1.2, dash: [6, 5]))
+        let d = 3.5
+        var dia = Path()
+        dia.move(to: CGPoint(x: cx, y: cy - d)); dia.addLine(to: CGPoint(x: cx + d, y: cy))
+        dia.addLine(to: CGPoint(x: cx, y: cy + d)); dia.addLine(to: CGPoint(x: cx - d, y: cy))
+        dia.closeSubpath()
+        ctx.fill(dia, with: .color(col))
     }
     guard withLabel else { return }
     let s1 = CGFloat(10 + Int((4 * near).rounded()))
