@@ -284,28 +284,21 @@ struct SpotterView: View {
         .padding(.trailing, endPad)
     }
 
-    /// Vector Scope bottom row, kept sparse: feed age and traffic count on the left, the scope in the
-    /// centre, and the locked aircraft on the right only while there is a lock.
+    /// Vector Scope: full-width scope, with the feed status bottom left and the traffic count bottom right
+    /// as plain text. (The locked aircraft is magenta on the scope, and its details window opens above.)
     private func scopeBottom(now: Date) -> some View {
         let state = feedState(now: now)
-        let sel = store.last.items.first { $0.ac.hex == model.selectedHex }
-        return HStack(alignment: .bottom, spacing: 6) {
-            ScopeSidePanel(c: c, alignEnd: false) {
-                ScopeStat(label: "FEED", value: state.0, valueColor: state.1, c: c, alignEnd: false)
-                ScopeStat(label: "TRFC", value: "\(store.last.items.count)", valueColor: c.value, c: c, alignEnd: false)
-            }
-            .frame(maxWidth: .infinity, alignment: .bottomLeading)
+        return ZStack(alignment: .bottom) {
             RadarScope(store: store, selectedHex: model.selectedHex, rangeNm: model.settings.rangeNm, c: c)
-                .frame(width: 150, height: 150)
-            ZStack(alignment: .bottomTrailing) {
-                if let sel {
-                    ScopeSidePanel(c: c, alignEnd: true) {
-                        ScopeStat(label: "LOCK", value: sel.ac.label, valueColor: c.selected, c: c, alignEnd: true)
-                    }
-                }
+            HStack(alignment: .lastTextBaseline) {
+                Text(state.0).font(monoFont(13)).foregroundColor(state.1)
+                Spacer()
+                Text("TRFC ").font(monoFont(10, bold: false)).foregroundColor(c.text.opacity(0.7))
+                    + Text("\(store.last.items.count)").font(monoFont(13)).foregroundColor(c.value)
             }
-            .frame(maxWidth: .infinity, alignment: .bottomTrailing)
         }
+        .aspectRatio(1.6, contentMode: .fit)
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 6).padding(.top, 4)
     }
 
