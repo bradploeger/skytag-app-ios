@@ -182,7 +182,7 @@ struct NearbySheet: View {
 }
 
 /// Range choices in Setup, in nautical miles.
-private let rangePresets: [Double] = [5, 10, 15, 20, 30, 40, 55]
+private let rangePresets: [Double] = [5, 10, 15, 20, 25, 30, 40]
 
 @MainActor
 struct SettingsSheet: View {

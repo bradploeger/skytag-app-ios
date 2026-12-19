@@ -151,7 +151,7 @@ final class SettingsTests: XCTestCase {
 
     func testOutOfRangeIsClamped() throws {
         let s = try JSONDecoder().decode(Settings.self, from: Data(#"{"range_nm":500,"scale":0.1,"heading_offset_deg":-90}"#.utf8))
-        XCTAssertEqual(s.rangeNm, 55); XCTAssertEqual(s.scale, 0.75); XCTAssertEqual(s.headingOffsetDeg, -30)
+        XCTAssertEqual(s.rangeNm, 40); XCTAssertEqual(s.scale, 0.75); XCTAssertEqual(s.headingOffsetDeg, -30)
     }
 
     func testStoreSavesAndClears() throws {
