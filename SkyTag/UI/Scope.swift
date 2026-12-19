@@ -12,12 +12,20 @@ func stalkFraction(_ elevationDeg: Double) -> Double {
     return elevationDeg < 0 ? -f : f
 }
 
-/// 3D proximity scope, seen from behind and above the user with the view direction straight ahead (top).
-/// The range rings lie on a tilted ground plane, so each aircraft's spot on the plane gives its azimuth
-/// and distance, and a stalk rising from that spot gives its elevation angle (dashed and hanging down for
-/// aircraft below the horizon). A ladder on the left marks the stalk heights for 10°, 30° and 60°. An
-/// arc sweep, a vertical loop through the zenith, turns around you; blips brighten as it passes. The sun
-/// and moon stand on the rim on stalks of their own.
+/// Half-width of the scope's forward fan, degrees either side of the view direction.
+private let fanHalfDeg = 60.0
+/// How far the ground plane is tilted toward you: vertical squash of the range rings.
+private let tilt = 0.62
+/// Radius of the rear disc as a fraction of the forward fan's.
+private let rearScale = 0.30
+
+/// DRADIS-style 3D scope. The forward 120° (60° either side of where the phone points) is a large fan on
+/// a tilted ground plane: an aircraft's spot on the plane gives its azimuth and distance, and a stalk
+/// rising from it gives its elevation angle (square-root scaled, with a ladder on the left; dashed and
+/// hanging down below the horizon). The other 240° is a small disc behind you with plain dots, since
+/// elevation matters little for what's behind you. An arch-shaped sweep rises from you over a bearing to
+/// the fan's rim and scans back and forth across the fan; blips brighten as it nears them. The sun and
+/// moon stand on the rim, on stalks when they're in the fan.
 struct RadarScope: View {
     let store: FrameStore
     let selectedHex: String?
@@ -35,25 +43,44 @@ struct RadarScope: View {
         let W = Double(size.width), H = Double(size.height)
         let line = c.target
         let faint = line.opacity(0.35)
-        // Ground plane: an ellipse low in the box, leaving headroom above for stalks.
         let ladderW = 22.0
         let cx = ladderW + (W - ladderW) / 2
-        let rx = (W - ladderW) / 2 - 3
-        let ry = rx * 0.36
-        let cy = H - ry - 14
-        let stalkMax = cy - ry - 4
-        func plane(_ rel: Double, _ d: Double) -> CGPoint { CGPoint(x: cx + d * sin(rel) * rx, y: cy - d * cos(rel) * ry) }
-        func oval(_ k: Double) -> Path { Path(ellipseIn: CGRect(x: cx - rx * k, y: cy - ry * k, width: 2 * rx * k, height: 2 * ry * k)) }
+        let rf = ((W - ladderW) / 2 - 4) / sin(radians(fanHalfDeg))   // fan edges reach the sides
+        let rr = rf * rearScale
+        let cy = H - rr * tilt - 12          // you
+        let stalkMax = cy - rf * tilt - 6    // tallest stalk (90°)
+        func inFan(_ rel: Double) -> Bool { abs(rel) <= fanHalfDeg }
+        func plane(_ relDeg: Double, _ frac: Double) -> CGPoint {
+            let r = inFan(relDeg) ? rf : rr
+            let a = radians(relDeg)
+            return CGPoint(x: cx + frac * sin(a) * r, y: cy - frac * cos(a) * r * tilt)
+        }
+        func arc(_ r: Double, _ fromDeg: Double, _ toDeg: Double, close: Bool = false) -> Path {
+            var p = Path()
+            if close { p.move(to: CGPoint(x: cx, y: cy)) }
+            for i in 0...48 {
+                let a = radians(fromDeg + (toDeg - fromDeg) * Double(i) / 48)
+                let pt = CGPoint(x: cx + sin(a) * r, y: cy - cos(a) * r * tilt)
+                if i == 0 && !close { p.move(to: pt) } else { p.addLine(to: pt) }
+            }
+            if close { p.closeSubpath() }
+            return p
+        }
         func seg(_ a: CGPoint, _ b: CGPoint) -> Path { var p = Path(); p.move(to: a); p.addLine(to: b); return p }
+        func dot(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: Double(p.x) - r, y: Double(p.y) - r, width: 2 * r, height: 2 * r)) }
+        let dash = StrokeStyle(lineWidth: 1, dash: [4, 4])
 
-        ctx.fill(oval(1), with: .color(Color.black.opacity(0.55)))
-        for k in [1.0 / 3, 2.0 / 3] { ctx.stroke(oval(k), with: .color(faint), lineWidth: 1) }
-        ctx.stroke(oval(1), with: .color(line), lineWidth: 1.5)
-        ctx.stroke(seg(CGPoint(x: cx - rx, y: cy), CGPoint(x: cx + rx, y: cy)), with: .color(faint), lineWidth: 1)
-        ctx.stroke(seg(CGPoint(x: cx, y: cy - ry), CGPoint(x: cx, y: cy + ry)), with: .color(faint), lineWidth: 1)
+        // Fan and rear disc
+        let fan = arc(rf, -fanHalfDeg, fanHalfDeg, close: true)
+        let rear = arc(rr, fanHalfDeg, 360 - fanHalfDeg, close: true)
+        ctx.fill(fan, with: .color(Color.black.opacity(0.55)))
+        ctx.fill(rear, with: .color(Color.black.opacity(0.55)))
+        for k in [1.0 / 3, 2.0 / 3] { ctx.stroke(arc(rf * k, -fanHalfDeg, fanHalfDeg), with: .color(faint), style: dash) }
+        ctx.stroke(arc(rr * 0.5, fanHalfDeg, 360 - fanHalfDeg), with: .color(faint), style: dash)
+        ctx.stroke(fan, with: .color(line), lineWidth: 1.5)
+        ctx.stroke(arc(rr, fanHalfDeg, 360 - fanHalfDeg), with: .color(line), lineWidth: 1.5)
 
-        // Elevation ladder: stalk heights for 10°, 30°, 60°, with minor ticks every 5° to 30° and every 10°
-        // above, whose crowding toward the top shows the scale isn't linear.
+        // Elevation ladder: 10°, 30°, 60° labelled; minor ticks every 5° to 30° and every 10° above.
         let lx = ladderW - 4
         ctx.stroke(seg(CGPoint(x: lx, y: cy), CGPoint(x: lx, y: cy - stalkMax)), with: .color(faint), lineWidth: 1)
         for e in [5.0, 15, 20, 25, 40, 50, 70, 80, 90] {
@@ -71,90 +98,97 @@ struct RadarScope: View {
         guard let aim = f.aimAz, f.pxPerDeg > 0 else {
             let t = ink.resolve("NO ATT", monoFont(11), c.advisory)
             let ts = ink.size(t)
-            ink.draw(t, topLeft: CGPoint(x: cx - ts.w / 2, y: cy - ts.h / 2))
+            ink.draw(t, topLeft: CGPoint(x: cx - ts.w / 2, y: cy - rf * tilt / 2 - ts.h / 2))
             return
         }
-        // Field-of-view wedge on the plane.
-        let halfFov = min(max(Double(f.size.width) / f.pxPerDeg / 2, 5), 80)
-        let dash = StrokeStyle(lineWidth: 1, dash: [4, 4])
+        // Camera field of view inside the fan.
+        let halfFov = min(max(Double(f.size.width) / f.pxPerDeg / 2, 5), fanHalfDeg)
         for sgn in [-1.0, 1.0] {
-            ctx.stroke(seg(CGPoint(x: cx, y: cy), plane(radians(sgn * halfFov), 1)), with: .color(line.opacity(0.6)), style: dash)
+            ctx.stroke(seg(CGPoint(x: cx, y: cy), plane(sgn * halfFov, 1)), with: .color(line.opacity(0.55)), style: dash)
         }
 
-        // Arc sweep: a vertical loop that rises from the rim, passes over the zenith above you and comes
-        // down the far side, turning around you. It sweeps every elevation at once, like a beam scanning
-        // the sky, and leaves a fading trail. One loop covers two opposite bearings, so a full turn takes
-        // twice the period and each direction is still swept once per period.
-        let sweepDeg = posMod(date.timeIntervalSinceReferenceDate, 2 * sweepPeriodS) / (2 * sweepPeriodS) * 360
-        func loop(_ azDeg: Double) -> Path {
-            let a = radians(azDeg)
-            let sa = sin(a), ca = cos(a)
+        // Arch sweep: rises from you, over a bearing, down to the fan's rim; scans back and forth across
+        // the fan at a steady rate (one pass per period) with a fading trail.
+        let phase = posMod(date.timeIntervalSinceReferenceDate, 2 * sweepPeriodS) / (2 * sweepPeriodS)
+        let tri = phase < 0.5 ? phase * 2 : 2 - phase * 2
+        let sweepAz = -fanHalfDeg + 2 * fanHalfDeg * tri
+        let dir = phase < 0.5 ? 1.0 : -1.0
+        func arch(_ az: Double) -> Path {
+            let a = radians(az)
             var p = Path()
             for i in 0...36 {
-                let t = Double.pi * Double(i) / 36   // 0 = rim ahead of the arc, π/2 = zenith, π = rim behind
-                let pt = CGPoint(x: cx + cos(t) * sa * rx, y: cy - cos(t) * ca * ry - sin(t) * stalkMax)
+                let t = Double.pi * Double(i) / 36
+                let fr = (1 - cos(t)) / 2, ht = sin(t)
+                let pt = CGPoint(x: cx + fr * sin(a) * rf, y: cy - fr * cos(a) * rf * tilt - ht * stalkMax)
                 if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
             }
             return p
         }
-        for k in stride(from: 12, through: 1, by: -1) {
+        for k in stride(from: 10, through: 1, by: -1) {
             let kd = Double(k)
-            ctx.stroke(loop(sweepDeg - kd * 2.5), with: .color(line.opacity(0.22 * (1 - kd / 13))), lineWidth: 1 + kd * 0.35)
+            let az = min(max(sweepAz - dir * kd * 2.5, -fanHalfDeg), fanHalfDeg)
+            ctx.stroke(arch(az), with: .color(line.opacity(0.22 * (1 - kd / 11))), lineWidth: 1 + kd * 0.35)
         }
-        ctx.stroke(loop(sweepDeg), with: .color(line.opacity(0.25)), lineWidth: 6)   // glow
-        ctx.stroke(loop(sweepDeg), with: .color(line), lineWidth: 1.8)
+        ctx.stroke(arch(sweepAz), with: .color(line.opacity(0.25)), lineWidth: 6)
+        ctx.stroke(arch(sweepAz), with: .color(line), lineWidth: 1.8)
 
-        // Aircraft, back to front so nearer stalks draw over farther ones.
         let rangeM = rangeNm * nmToM
-        let placed = f.items.map { p -> (Projected, Double, CGPoint) in
+        // Behind you: plain dots on the small disc.
+        for p in f.items {
             let rel = wrap180(p.enu.bearingDeg - aim)
-            return (p, rel, plane(radians(rel), min(p.enu.groundDistM / rangeM, 1)))
-        }.sorted { $0.2.y < $1.2.y }
-        for (p, relDeg, base) in placed {
-            // Degrees since either side of the loop last passed this bearing.
-            let since = posMod(sweepDeg - relDeg, 180)
-            let glow = 1 - since / 180 * 0.7
+            if inFan(rel) { continue }
+            let at = plane(rel, min(p.enu.groundDistM / rangeM, 1))
             let sel = p.ac.hex == selectedHex
+            let col = trafficColor(p.ac, selected: sel, c)
+            ctx.fill(dot(at, sel ? 3 : 2.5), with: .color(col.opacity(0.85)))
+            if sel { ctx.stroke(dot(at, 7), with: .color(col), lineWidth: 1.5) }
+        }
+        // In the fan: stalks, back to front so nearer ones draw over farther ones.
+        let placed = f.items.compactMap { p -> (Projected, Double, CGPoint)? in
+            let rel = wrap180(p.enu.bearingDeg - aim)
+            guard inFan(rel) else { return nil }
+            return (p, rel, plane(rel, min(p.enu.groundDistM / rangeM, 1)))
+        }.sorted { $0.2.y < $1.2.y }
+        for (p, rel, base) in placed {
+            let sel = p.ac.hex == selectedHex
+            let glow = 1 - min(abs(rel - sweepAz) / fanHalfDeg, 1) * 0.6
             let col = sel ? trafficColor(p.ac, selected: true, c) : trafficColor(p.ac, selected: false, c).opacity(glow)
             let top = CGPoint(x: base.x, y: Double(base.y) - stalkFraction(p.enu.elevationDeg) * stalkMax)
             let below = p.enu.elevationDeg < 0
-            ctx.fill(Path(ellipseIn: CGRect(x: Double(base.x) - 1.6, y: Double(base.y) - 1.6, width: 3.2, height: 3.2)), with: .color(col.opacity(0.8)))
+            ctx.fill(dot(base, 1.6), with: .color(col.opacity(0.8)))   // footprint on the plane
             ctx.stroke(seg(base, top), with: .color(col.opacity(0.8)),
                        style: StrokeStyle(lineWidth: sel ? 1.6 : 1.1, dash: below ? [4, 4] : []))
-            let s = sel ? 4.0 : 3.0
-            let blip = Path(CGRect(x: Double(top.x) - s, y: Double(top.y) - s, width: 2 * s, height: 2 * s))
-            if below { ctx.stroke(blip, with: .color(col), lineWidth: 1.5) } else { ctx.fill(blip, with: .color(col)) }
-            if sel {
-                let rr = s + 5
-                ctx.stroke(Path(ellipseIn: CGRect(x: Double(top.x) - rr, y: Double(top.y) - rr, width: 2 * rr, height: 2 * rr)),
-                           with: .color(col), lineWidth: 1.5)
-            }
+            let s = sel ? 4.0 : 3.2
+            if below { ctx.stroke(dot(top, s), with: .color(col), lineWidth: 1.5) } else { ctx.fill(dot(top, s), with: .color(col)) }
+            if sel { ctx.stroke(dot(top, s + 5), with: .color(col), lineWidth: 1.5) }
         }
 
-        // Sun and moon on the rim, on stalks at their elevation.
+        // Sun and moon on the rim: on stalks in the fan, plain marks behind you.
         func bodyTop(_ b: Astro.Sighting) -> CGPoint {
-            let base = plane(radians(wrap180(b.azimuthDeg - aim)), 1)
-            return CGPoint(x: base.x, y: Double(base.y) - stalkFraction(b.elevationDeg) * stalkMax)
+            let rel = wrap180(b.azimuthDeg - aim)
+            let base = plane(rel, 1)
+            return inFan(rel) ? CGPoint(x: base.x, y: Double(base.y) - stalkFraction(b.elevationDeg) * stalkMax) : base
         }
         let sunAt = f.bodies.first { $0.body == .sun }.map(bodyTop)
         for b in f.bodies {
-            let base = plane(radians(wrap180(b.azimuthDeg - aim)), 1)
+            let rel = wrap180(b.azimuthDeg - aim)
             let top = bodyTop(b)
             let isSun = b.body == .sun
-            ctx.stroke(seg(base, top), with: .color((isSun ? c.advisory : c.text).opacity(0.5)), style: dash)
-            let br = 4.0
-            let tx = Double(top.x), ty = Double(top.y)
-            ctx.fill(Path(ellipseIn: CGRect(x: tx - br - 2, y: ty - br - 2, width: 2 * br + 4, height: 2 * br + 4)),
-                     with: .color(Color.black.opacity(0.6)))
+            if inFan(rel) {
+                ctx.stroke(seg(plane(rel, 1), top), with: .color((isSun ? c.advisory : c.text).opacity(0.5)), style: dash)
+            }
+            let br = inFan(rel) ? 4.0 : 3.0
+            ctx.fill(dot(top, br + 2), with: .color(Color.black.opacity(0.6)))
             if isSun {
-                ctx.fill(Path(ellipseIn: CGRect(x: tx - br, y: ty - br, width: 2 * br, height: 2 * br)), with: .color(c.advisory))
+                ctx.fill(dot(top, br), with: .color(c.advisory))
             } else {
+                let tx = Double(top.x), ty = Double(top.y)
                 let limb = sunAt.map { atan2(Double($0.y) - ty, Double($0.x) - tx) } ?? (b.waxing ? 0 : .pi)
                 drawPhase(ctx, x: tx, y: ty, r: br, illuminated: b.illuminated, limbAngle: limb, lit: c.text)
             }
         }
 
-        ctx.fill(Path(ellipseIn: CGRect(x: cx - 2.5, y: cy - 2.5, width: 5, height: 5)), with: .color(c.boresight))   // you
+        ctx.fill(dot(CGPoint(x: cx, y: cy), 2.5), with: .color(c.boresight))   // you
         let t = ink.resolve("\(Int(rangeNm.rounded()))NM", monoFont(10), line)
         let ts = ink.size(t)
         ink.draw(t, topLeft: CGPoint(x: W - ts.w, y: H - ts.h))

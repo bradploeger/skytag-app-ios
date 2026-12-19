@@ -296,7 +296,7 @@ struct SpotterView: View {
             }
             .frame(maxWidth: .infinity, alignment: .bottomLeading)
             RadarScope(store: store, selectedHex: model.selectedHex, rangeNm: model.settings.rangeNm, c: c)
-                .frame(width: 200, height: 150)
+                .frame(width: 200, height: 170)
             ZStack(alignment: .bottomTrailing) {
                 if let sel {
                     ScopeSidePanel(c: c, alignEnd: true) {
