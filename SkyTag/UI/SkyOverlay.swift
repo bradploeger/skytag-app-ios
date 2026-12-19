@@ -179,12 +179,15 @@ func drawOverlay(
     if let p = onScreen.first(where: { $0.ac.hex == selected }) {
         drawSkinTarget(ctx, ink, skin, p, selected: true, withLabel: true, rangeM: rangeM, c, size)
     }
-    let offScreen = f.items.filter { !$0.sp.onScreen }
-    var arrows = Array(offScreen.sorted { $0.enu.rangeM < $1.enu.rangeM }.prefix(maxEdgeArrows))
-    if let sel = offScreen.first(where: { $0.ac.hex == selected }), !arrows.contains(where: { $0.ac.hex == selected }) {
-        arrows.append(sel)
+    // Edge carets for off-screen traffic on the Minimal skin only; the Vector Scope already shows it.
+    if skin == .minimal {
+        let offScreen = f.items.filter { !$0.sp.onScreen }
+        var arrows = Array(offScreen.sorted { $0.enu.rangeM < $1.enu.rangeM }.prefix(maxEdgeArrows))
+        if let sel = offScreen.first(where: { $0.ac.hex == selected }), !arrows.contains(where: { $0.ac.hex == selected }) {
+            arrows.append(sel)
+        }
+        for p in arrows { drawEdgeArrow(ctx, ink, p, selected: p.ac.hex == selected, c, size) }
     }
-    for p in arrows { drawEdgeArrow(ctx, ink, p, selected: p.ac.hex == selected, c, size) }
 
     if let sighting, let sf = f.sight {
         let sunDir = sighting.body == .moon
