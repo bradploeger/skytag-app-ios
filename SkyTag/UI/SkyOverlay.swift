@@ -156,7 +156,6 @@ func drawOverlay(
         drawSkyBodies(ctx, ink, date: f.date, user: u, projector: projector, toSensor: f.toSensor, pxPerDeg: f.pxPerDeg, c: c)
     }
     switch skin {
-    case .pfd: drawBoresight(ctx, c, size)
     case .scope: break   // no centre reticle on the scope skin
     case .minimal: drawMinimalCross(ctx, c, size)
     }
@@ -212,18 +211,6 @@ private func drawHorizon(_ ctx: GraphicsContext, _ projector: Projector, _ toSen
         prev = sp
     }
     ctx.stroke(path, with: .color(c.horizon), lineWidth: 1.5)
-}
-
-/// Fixed centre symbol, like the G1000's aircraft reference: two wings and a dot.
-private func drawBoresight(_ ctx: GraphicsContext, _ c: PfdColors, _ size: CGSize) {
-    let cx = size.width / 2, cy = size.height / 2
-    var p = Path()
-    p.move(to: CGPoint(x: cx - 34, y: cy)); p.addLine(to: CGPoint(x: cx - 12, y: cy)); p.addLine(to: CGPoint(x: cx - 12, y: cy + 7))
-    p.move(to: CGPoint(x: cx + 34, y: cy)); p.addLine(to: CGPoint(x: cx + 12, y: cy)); p.addLine(to: CGPoint(x: cx + 12, y: cy + 7))
-    ctx.stroke(p, with: .color(shadow(0.5)), lineWidth: 5)
-    ctx.stroke(p, with: .color(c.boresight), lineWidth: 3)
-    ctx.fill(Path(ellipseIn: CGRect(x: cx - 3.5, y: cy - 3.5, width: 7, height: 7)), with: .color(shadow(0.5)))
-    ctx.fill(Path(ellipseIn: CGRect(x: cx - 2.5, y: cy - 2.5, width: 5, height: 5)), with: .color(c.boresight))
 }
 
 /// Minimal skin's centre mark: a small open cross.
@@ -329,7 +316,7 @@ private func drawTarget(
     let h = s1.h + s2.h + s3.h
     let pad = 3.0, gap = 5.0
     // Keep tags clear of the elevation tape on the right (62 pt wide + margins).
-    let rightLimit = W - 76
+    let rightLimit = W - 8
     let fitsRight = cx + half + gap + w + 2 * pad <= rightLimit
     let rightSide = fitsRight || cx < W / 2
     let left = rightSide ? cx + half + gap + pad : cx - half - gap - pad - w

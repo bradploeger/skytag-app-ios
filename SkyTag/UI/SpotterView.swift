@@ -154,28 +154,14 @@ struct SpotterView: View {
 
     @ViewBuilder
     private func hud(height: CGFloat) -> some View {
-        // Room kept clear on the right for the elevation tape (PFD skin only).
-        let rightGutter: CGFloat = skin == .pfd ? 70 : 6
-        ZStack(alignment: .trailing) {
-            VStack(spacing: 4) {
-                if skin != .scope {
-                    TimelineView(.periodic(from: .now, by: 1)) { tl in dataBar(now: tl.date) }
-                }
-                if skin == .pfd {
-                    AzimuthTape(store: store, selectedHex: model.selectedHex, c: c)
-                        .frame(height: 54)
-                        .padding(.horizontal, 6)
-                }
-                TimelineView(.periodic(from: .now, by: 1)) { _ in advisories(endPad: rightGutter) }
-                Spacer(minLength: 0)
-                bottom(rightGutter: rightGutter, maxDetails: height * 0.42)
+        let rightGutter: CGFloat = 6
+        VStack(spacing: 4) {
+            if skin != .scope {
+                TimelineView(.periodic(from: .now, by: 1)) { tl in dataBar(now: tl.date) }
             }
-            if skin == .pfd {
-                ElevationTape(store: store, selectedHex: model.selectedHex, c: c)
-                    .frame(width: 62, height: min(max(height * 0.46, 180), 420))
-                    .padding(.trailing, 6)
-                    .allowsHitTesting(false)
-            }
+            TimelineView(.periodic(from: .now, by: 1)) { _ in advisories(endPad: rightGutter) }
+            Spacer(minLength: 0)
+            bottom(rightGutter: rightGutter, maxDetails: height * 0.42)
         }
     }
 

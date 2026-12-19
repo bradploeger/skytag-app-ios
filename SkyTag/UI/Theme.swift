@@ -82,13 +82,12 @@ enum PfdPalettes {
 
 /// Display layouts. The colour scheme applies to all of them.
 enum Skin: String, CaseIterable, Identifiable {
-    case pfd, scope, minimal
+    case scope, minimal
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .pfd: return "G1000 PFD"
         case .scope: return "Vector Scope"
         case .minimal: return "Minimal"
         }
@@ -96,13 +95,13 @@ enum Skin: String, CaseIterable, Identifiable {
 
     var blurb: String {
         switch self {
-        case .pfd: return "Azimuth and elevation tapes, corner brackets, softkeys"
-        case .scope: return "Retro space-sim cockpit: radar scope at the bottom, lock markers, terminal text"
-        case .minimal: return "Brackets and labels only, no tapes"
+        case .scope: return "3D scope at the bottom: elevation stalks, arc sweep, lock markers"
+        case .minimal: return "Brackets, labels and a data bar, no scope"
         }
     }
 
-    static func byId(_ id: String) -> Skin { Skin(rawValue: id) ?? .pfd }
+    /// Unknown ids, including the retired "pfd" (G1000) skin, fall back to the Vector Scope.
+    static func byId(_ id: String) -> Skin { Skin(rawValue: id) ?? .scope }
 }
 
 private struct PfdKey: EnvironmentKey {
