@@ -53,7 +53,7 @@ clear reading and uses whichever orientation matches.
 
 **Skins and colours:** Vector Scope (default: a full-width, DRADIS-style 3D scope at the bottom with a
 large forward 120° fan where aircraft stand on stalks over a tilted range plane, showing elevation as
-well as azimuth and distance, a small dots-only disc for the 240° behind you, an arch sweep scanning
+well as azimuth and distance, square contacts that grow as traffic gets closer, a small elevation-free disc for the 240° behind you, an arch sweep scanning
 the fan, and the feed status and traffic count as plain corner text; lock markers; see
 `docs/scope-3d-preview.png`) and Minimal (brackets, data tags and a data bar), each in five colour
 schemes. An earlier G1000 PFD skin with azimuth and elevation tapes was retired; a saved "pfd" opens as
