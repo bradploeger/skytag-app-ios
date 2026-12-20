@@ -21,7 +21,7 @@ private let rearScale = 0.30
 
 /// DRADIS-style 3D scope. The forward 120° (60° either side of where the phone points) is a large fan on
 /// a tilted ground plane: an aircraft's spot on the plane gives its azimuth and distance, and a stalk
-/// rising from it gives its elevation angle (square-root scaled; dashed and hanging down below the horizon). The other 240° is a small disc behind you with plain dots, since
+/// rising from it gives its elevation angle (square-root scaled; dashed and hanging down below the horizon). The other 240° is a small disc behind you with plain marks, since
 /// elevation matters little for what's behind you. An arch-shaped sweep rises from you over a bearing to
 /// the fan's rim and scans back and forth across the fan; blips brighten as it nears them. The sun and
 /// moon stand on the rim, on stalks when they're in the fan.
@@ -66,6 +66,8 @@ struct RadarScope: View {
         }
         func seg(_ a: CGPoint, _ b: CGPoint) -> Path { var p = Path(); p.move(to: a); p.addLine(to: b); return p }
         func dot(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: Double(p.x) - r, y: Double(p.y) - r, width: 2 * r, height: 2 * r)) }
+        // Contacts are squares, like the lock brackets in the camera view; nearer traffic draws larger.
+        func box(_ p: CGPoint, _ h: Double) -> Path { Path(CGRect(x: Double(p.x) - h, y: Double(p.y) - h, width: 2 * h, height: 2 * h)) }
         let dash = StrokeStyle(lineWidth: 1, dash: [4, 4])
 
         // Fan and rear disc
@@ -116,15 +118,16 @@ struct RadarScope: View {
         ctx.stroke(arch(sweepAz), with: .color(line), lineWidth: 1.8)
 
         let rangeM = rangeNm * nmToM
-        // Behind you: plain dots on the small disc.
+        // Behind you: plain squares on the small disc.
         for p in f.items {
             let rel = wrap180(p.enu.bearingDeg - aim)
             if inFan(rel) { continue }
             let at = plane(rel, min(p.enu.groundDistM / rangeM, 1))
             let sel = p.ac.hex == selectedHex
             let col = trafficColor(p.ac, selected: sel, c)
-            ctx.fill(dot(at, sel ? 3 : 2.5), with: .color(col.opacity(0.85)))
-            if sel { ctx.stroke(dot(at, 7), with: .color(col), lineWidth: 1.5) }
+            let h = 1.6 + 1.4 * nearness(p.enu.groundDistM, rangeM) + (sel ? 0.6 : 0)
+            ctx.fill(box(at, h), with: .color(col.opacity(0.85)))
+            if sel { ctx.stroke(box(at, h + 4), with: .color(col), lineWidth: 1.5) }
         }
         // In the fan: stalks, back to front so nearer ones draw over farther ones.
         let placed = f.items.compactMap { p -> (Projected, Double, CGPoint)? in
@@ -138,12 +141,12 @@ struct RadarScope: View {
             let col = sel ? trafficColor(p.ac, selected: true, c) : trafficColor(p.ac, selected: false, c).opacity(glow)
             let top = CGPoint(x: base.x, y: Double(base.y) - stalkFraction(p.enu.elevationDeg) * stalkMax)
             let below = p.enu.elevationDeg < 0
-            ctx.fill(dot(base, 1.6), with: .color(col.opacity(0.8)))   // footprint on the plane
+            ctx.fill(box(base, 1.4), with: .color(col.opacity(0.8)))   // footprint on the plane
             ctx.stroke(seg(base, top), with: .color(col.opacity(0.8)),
                        style: StrokeStyle(lineWidth: sel ? 1.6 : 1.1, dash: below ? [4, 4] : []))
-            let s = sel ? 4.0 : 3.2
-            if below { ctx.stroke(dot(top, s), with: .color(col), lineWidth: 1.5) } else { ctx.fill(dot(top, s), with: .color(col)) }
-            if sel { ctx.stroke(dot(top, s + 5), with: .color(col), lineWidth: 1.5) }
+            let s = 2.2 + 3.0 * nearness(p.enu.groundDistM, rangeM) + (sel ? 0.8 : 0)   // half-size: 2.2 pt far → 5.2 pt close
+            if below { ctx.stroke(box(top, s), with: .color(col), lineWidth: 1.5) } else { ctx.fill(box(top, s), with: .color(col)) }
+            if sel { ctx.stroke(box(top, s + 4), with: .color(col), lineWidth: 1.5) }
         }
 
         // Sun and moon on the rim: on stalks in the fan, plain marks behind you.
