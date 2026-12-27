@@ -22,7 +22,7 @@ final class AdsbClient: NSObject, URLSessionTaskDelegate {
         case badResponse
     }
 
-    static let baseURL = "https://ads-b.arkturis.com"
+    static let baseURL = "https://msclo.arkturis.com"
     static let userAgent = "SkyTag/1"
     /// Aircraft without a forecast are shown at their last real position for at most this long, s.
     static let observedMaxS = 120.0

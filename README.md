@@ -4,7 +4,7 @@ Point your iPhone at the sky and SkyTag labels the aircraft in the camera view: 
 distance, and where flights with FAA route data are heading in the next five minutes. This is the
 iOS port of [SkyTag for Android](https://github.com/bradploeger/skytag-app-android), with the same
 features, the same privacy rules and the same data source, the
-[Arkturis aircraft position forecaster](https://github.com/bradploeger/aircraft-position-forecaster).
+[MSCLO, the Arkturis aircraft position forecaster](https://github.com/bradploeger/aircraft-position-forecaster).
 
 Swift and SwiftUI, iOS 17+, iPhone, portrait. No third-party code.
 
